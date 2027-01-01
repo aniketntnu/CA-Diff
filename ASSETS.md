@@ -1,6 +1,6 @@
 # Release assets (v1.0)
 
-137 files, 40.99 GB. Release page: https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0
+154 files, 46.76 GB. Release page: https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0
 
 Download any file with `wget <link>`; the asset name is the bundle path with `/` replaced by `_`.
 
@@ -136,6 +136,7 @@ Multi-part archives: download all parts of a set, then `cat NAME.tar.part* | tar
 | `htr_icdar2025_trained_IAM_bestWER_0.1281962481962482_.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_IAM_bestWER_0.1281962481962482_.pt) |
 | `htr_icdar2025_trained_IAM_bestWER_0.1286002886002886_.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_IAM_bestWER_0.1286002886002886_.pt) |
 | `htr_icdar2025_trained_IAM_bestWER_0.1305050505050505_.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_IAM_bestWER_0.1305050505050505_.pt) |
+| `htr_icdar2025_trained_IAM_bestWER_0.1305050505050505_copy2.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_IAM_bestWER_0.1305050505050505_copy2.pt) |
 | `htr_icdar2025_trained_batch_size_128.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_batch_size_128.pt) |
 | `htr_icdar2025_trained_batch_size_32.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_batch_size_32.pt) |
 | `htr_icdar2025_trained_styCrossAttentionTrain10Head.pt` | 40 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/htr_icdar2025_trained_styCrossAttentionTrain10Head.pt) |
@@ -187,12 +188,47 @@ Multi-part archives: download all parts of a set, then `cat NAME.tar.part* | tar
 |---|---:|---|
 | `baselines_OneDM_CVL_OneDM_CVL_ep1000.pt` | 1.25 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_OneDM_CVL_OneDM_CVL_ep1000.pt) |
 
+## Baseline: WordStylist trained by us (CVL, Norwegian, GNHK)
+
+| File | Size | Link |
+|---|---:|---|
+| `baselines_WordStylist_CVL_4head_1res_CVL_textPhos.pt` | 162 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_WordStylist_CVL_4head_1res_CVL_textPhos.pt) |
+| `baselines_WordStylist_GNHK_ckpt.pt` | 162 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_WordStylist_GNHK_ckpt.pt) |
+| `baselines_WordStylist_GNHK_ema_ckpt.pt` | 163 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_WordStylist_GNHK_ema_ckpt.pt) |
+| `baselines_WordStylist_Norwegian_ckpt.pt` | 171 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_WordStylist_Norwegian_ckpt.pt) |
+
+## Baseline: StylusAI-style re-implementation on IAM (Table 3 row)
+
+| File | Size | Link |
+|---|---:|---|
+| `baselines_StylusAI_IAM_ckpt.pt` | 171 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_StylusAI_IAM_ckpt.pt) |
+| `baselines_StylusAI_IAM_ckpt_OneDmSplit.pt` | 171 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_StylusAI_IAM_ckpt_OneDmSplit.pt) |
+| `baselines_StylusAI_IAM_ema_ckpt.pt` | 171 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_StylusAI_IAM_ema_ckpt.pt) |
+| `baselines_StylusAI_IAM_ema_ckpt_OneDmSplit.pt` | 171 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/baselines_StylusAI_IAM_ema_ckpt_OneDmSplit.pt) |
+
 ## Supporting weights (Stable-Diffusion 1.5 VAE)
 
 | File | Size | Link |
 |---|---:|---|
 | `supporting_stableDiffusion_vae_config.json` | 0 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/supporting_stableDiffusion_vae_config.json) |
 | `supporting_stableDiffusion_vae_diffusion_pytorch_model.safetensors` | 335 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/supporting_stableDiffusion_vae_diffusion_pytorch_model.safetensors) |
+
+## Pre-computed MobileNet style vectors and VAE latent caches (`globalStylePath` / `vaeFromDict`)
+
+| File | Size | Link |
+|---|---:|---|
+| `style_cache_CVL_cropWriterStyleEmbMobilenetV2CVL_WriterTrain.pkl` | 1.78 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_CVL_cropWriterStyleEmbMobilenetV2CVL_WriterTrain.pkl) |
+| `style_cache_CVL_imageWordCVLVae.pkl` | 589 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_CVL_imageWordCVLVae.pkl) |
+| `style_cache_IAM_cropWriterStyleEmbMobilenetV2.pkl` | 923 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_cropWriterStyleEmbMobilenetV2.pkl) |
+| `style_cache_IAM_writerStyleEmb.pkl` | 191 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_writerStyleEmb.pkl) |
+| `style_cache_IAM_writerStyleImagesDiffPen_emb.pkl` | 230 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_writerStyleImagesDiffPen_emb.pkl) |
+| `style_cache_Norwegian_cropWrterClassStyEmbMobilenetV2Nor.pkl` | 147 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_Norwegian_cropWrterClassStyEmbMobilenetV2Nor.pkl) |
+
+## Per-image HWD / distance results behind Table 6
+
+| File | Size | Link |
+|---|---:|---|
+| `metrics_hwd_per_image_results_paper1.tar` | 113 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/metrics_hwd_per_image_results_paper1.tar) |
 
 ## Training data: 64x256 pre-processed word crops (tar parts, see below)
 
@@ -222,4 +258,10 @@ Multi-part archives: download all parts of a set, then `cat NAME.tar.part* | tar
 | `synth_baseline_DiffusionPen_IAM_CVL_GNHK.tar.part02` | 364 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_DiffusionPen_IAM_CVL_GNHK.tar.part02) |
 | `synth_baseline_SSAD_IAM_CVL_GNHK.tar.part00` | 1.99 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_SSAD_IAM_CVL_GNHK.tar.part00) |
 | `synth_baseline_SSAD_IAM_CVL_GNHK.tar.part01` | 758 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_SSAD_IAM_CVL_GNHK.tar.part01) |
+
+## Other
+
+| File | Size | Link |
+|---|---:|---|
+| `diffusion_IAM_OOV_ckpt_OOV.pt` | 405 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/diffusion_IAM_OOV_ckpt_OOV.pt) |
 
