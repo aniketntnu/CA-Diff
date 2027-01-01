@@ -24,7 +24,11 @@ GROUPS = OrderedDict([
     ("baselines_DiffusionPen", "Baseline: DiffusionPen trained by us"),
     ("baselines_SSAD", "Baseline: SSAD trained by us"),
     ("baselines_OneDM", "Baseline: One-DM trained from scratch on CVL"),
+    ("baselines_WordStylist", "Baseline: WordStylist trained by us (CVL, Norwegian, GNHK)"),
+    ("baselines_StylusAI", "Baseline: StylusAI-style re-implementation on IAM (Table 3 row)"),
     ("supporting", "Supporting weights (Stable-Diffusion 1.5 VAE)"),
+    ("style_cache", "Pre-computed MobileNet style vectors and VAE latent caches (`globalStylePath` / `vaeFromDict`)"),
+    ("metrics", "Per-image HWD / distance results behind Table 6"),
     ("data_", "Training data: 64x256 pre-processed word crops (tar parts, see below)"),
     ("synth_", "Generated (synthetic) word images used for HTR augmentation (tar parts, see below)"),
 ])

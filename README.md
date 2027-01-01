@@ -39,7 +39,8 @@ and are averaged over *k* = 5 random word crops of the writer (Eq. 5). No writer
 | **All checkpoints** (diffusion, writer classifiers, HTR, baselines, VAE) | GitHub release **[v1.0](https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0)** → "Assets" | every file < 2 GB; full list with direct links in **[ASSETS.md](ASSETS.md)** |
 | **Training data** (64x256 word crops: IAM, CVL, Norwegian, GNHK) | release v1.0, files `data_<dataset>_allCrops_preprocess.tar.partNN` | `cat X.tar.part* \| tar -xf -`; third-party datasets, see licence note in §4 |
 | **Generated (synthetic) images** used for the HTR experiments | release v1.0, files `synth_*.tar.partNN` | one archive per model / split, see [ASSETS.md](ASSETS.md) |
-| **Pre-computed style vectors / VAE latents** (`*.pkl`, 8.7 GB) and everything above in one tree | authors' cluster bundle | `scp aniketag@fulla-login.hiof.no:/cluster/datastore/aniketag/paper_backup_2026/ca_diff_models/download_parallel.sh . && bash download_parallel.sh ~/ca_diff_backup 6` |
+| **Pre-computed style vectors / VAE latents** (`*.pkl`, 8.7 GB) | release v1.0, files `style_cache_*` (the 4.8 GB IAM latent cache is split: `cat style_cache_IAM_imageWordLineVae3.pkl.part* > imageWordLineVae3.pkl`) | optional: recomputable with `ca_diff/feature_extractor.py` and the VAE |
+| Everything above in one tree | authors' cluster bundle | `scp aniketag@fulla-login.hiof.no:/cluster/datastore/aniketag/paper_backup_2026/ca_diff_models/download_parallel.sh . && bash download_parallel.sh ~/ca_diff_backup 6` |
 | Cluster paths of every original file | [CLUSTER_PATHS.md](CLUSTER_PATHS.md) | for the authors |
 | Paper | https://doi.org/10.1007/s10032-026-00623-4 | |
 
@@ -59,6 +60,8 @@ wget https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/diffusion_IAM_
 | `htr/` | HTR code used for every CER/WER number (based on *HTR-best-practices*, Retsinas et al.) with split files in `htr/data/` |
 | `baselines/diffusionpen_ssad/` | Our DiffusionPen and SSAD training / generation code for CVL, GNHK and IAM re-runs |
 | `baselines/onedm_cvl/` | One-DM trained from scratch on CVL (same architecture as the official IAM release) |
+| `metrics/hwd_fid_kid/` | HWD / FID / KID scripts used for Table 6 (`hwdBatch3*.py` per dataset) and the run logs in `metrics/logs/` |
+| `metrics/perceptual_piq/` | LPIPS, DISTS, HaarPSI, MDSI, FSIM, GMSD, VSI, BRISQUE with `piq` (`iqa_run.py`, example sbatch) |
 | `scripts/list_release_assets.py` | regenerates [ASSETS.md](ASSETS.md) from the GitHub release |
 | `download_parallel.sh` | parallel, resumable download of the complete cluster bundle (authors) |
 | `requirements.txt` | the environment the paper was run with |
@@ -193,15 +196,19 @@ Run the per-dataset writer classifier (§5) in test mode on the generated images
 / `simpleWord2*.py` report the accuracy of predicting the conditioning writer.
 
 ### FID, KID, HWD and perceptual metrics (Table 6)
-FID/KID: `pytorch-fid` / `torch-fidelity` between the real crops of the training split and the generated set.
-HWD: https://github.com/aimagelab/HWD. LPIPS, DISTS, HaarPSI, MDSI, FSIM, GMSD, VSI, BRISQUE: `piq`
-(https://github.com/photosynthesis-team/piq) on real/generated pairs of the same image id.
+`metrics/hwd_fid_kid/hwdBatch3.py` (IAM), `hwdBatch3CVL.py`, `hwdBatch3Nor.py` compute HWD, FID and KID with the
+[HWD package](https://github.com/aimagelab/HWD) (Pippi et al.) between the real crops of the training split and the
+generated set, pairing real/generated images by image id; per-image results used for the paper are on the release
+(`metrics_hwd_per_image_results_paper1.tar`) and the run logs are in `metrics/logs/`.
+`metrics/perceptual_piq/iqa_run.py` computes LPIPS, DISTS, HaarPSI, MDSI, FSIM, GMSD, VSI and BRISQUE with
+[`piq`](https://github.com/photosynthesis-team/piq) on the same pairs (`sets_*.json` list the pairs; see `run_example.sbatch`).
 
 ## 9. Baselines
 
 | Baseline | What we used | Code | Weights |
 |---|---|---|---|
-| WordStylist | official code/weights on IAM; trained by us on CVL, Norwegian, GNHK | https://github.com/koninik/WordStylist (`ca_diff/train.py` is our copy) | not released (large); synthetic images on the release |
+| WordStylist | official code/weights on IAM; trained by us on CVL, Norwegian, GNHK | https://github.com/koninik/WordStylist (`ca_diff/train.py` is our copy) | `baselines_WordStylist_CVL_*`, `baselines_WordStylist_Norwegian_*`, `baselines_WordStylist_GNHK_*`; images: `synth_baseline_WordStylist_IAM_authorModel`, `synth_baseline_WordStylist_CVL`, Norwegian inside `synth_CADIFF_Norwegian` |
+| StylusAI (Table 3 row) | our re-implementation trained on IAM (WordStylist and One-DM splits) | `ca_diff/configStylus.py`, `configOneDmGTStylusAI.py` | `baselines_StylusAI_IAM_*` |
 | DiffusionPen | official IAM release; trained by us on CVL, GNHK | `baselines/diffusionpen_ssad/` (`train.py`, `regenerate*.py`, `configCVL.py`, `configStylGNHK.py`) | `baselines_DiffusionPen_CVL_*`, `baselines_DiffusionPen_GNHK_*` |
 | SSAD (TS strategy) | trained by us on IAM, CVL, GNHK | `baselines/diffusionpen_ssad/ssad.py`, `regenerateSSAD*.py` | `baselines_SSAD_IAM_*`, `baselines_SSAD_CVL_*`, `baselines_SSAD_GNHK_*` |
 | One-DM | official IAM release (https://github.com/dailenson/One-DM) | | our CVL re-train: `baselines/onedm_cvl/`, `baselines_OneDM_CVL_OneDM_CVL_ep1000.pt` (not used in the paper) |
@@ -223,6 +230,21 @@ Norwegian DiffusionPen/SSAD checkpoints were not retained; their generated image
 | Tables 7–12 (SE removed) | `unet3/4/5.py` variants (re-train) | `synth_CADIFF_IAM_ablation_midSEdrop` | |
 | Table 13 / 14 | rows taken from Tables 1–6; mean pooling = released models | | |
 | Fig. 8 OOV | `ca_diff/trainOOV.py` (checkpoint in cluster bundle `diffusion/…/OOV`) | | |
+
+## Reproducibility status
+
+| Result | Reproducible from the release? |
+|---|---|
+| Tables 1–6, Figs. 1–3, 6–8 (CA-DIFF on IAM/CVL/Norwegian/GNHK, writer-ID, HTR, FID/KID/HWD, perceptual) | **Yes**: checkpoints, training crops, generated images, evaluators and metric scripts are all on the release |
+| Table 5 (k = 1..4) | Yes: generated sets `synth_CADIFF_IAM_k_ablation_Table5`, HTR `htr_icdar2025_k_5.pt` |
+| Tables 7–12 (one SE block removed) | Partly: the mid-SE-drop generated set is on the release; the input-SE / output-SE removed checkpoints were not kept and must be re-trained with the `unet3/4/5.py` variants |
+| Baselines DiffusionPen / SSAD on IAM, CVL, GNHK | Yes (our checkpoints + generated images on the release) |
+| Baselines DiffusionPen / SSAD on Norwegian | No: checkpoints and images were not kept |
+| WordStylist baselines | Yes (CVL, Norwegian, GNHK checkpoints + images on the release; IAM = official model, its images `synth_baseline_WordStylist_IAM_authorModel`) |
+| One-DM / DiffusionPen official IAM rows | Use the authors' released weights |
+
+All `config*.py` files contain the authors' cluster paths; change `iam_path`, `gt_train`, `authorBasePath`,
+`globalStylePath`, `stable_dif_path` and the dump folders before running.
 
 ## 11. Citation
 
