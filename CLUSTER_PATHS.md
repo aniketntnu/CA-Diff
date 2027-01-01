@@ -37,6 +37,26 @@
 `newHTR/icpr/HTR-best-practices/model/icdar2025/` — sub-folders `trained/IAM` (real IAM), `ckpt_diffPenGt`,
 `oneDmSyntheticIAM`, `cvl` (+ `rebutal/{DiffPen,SSAD}`), `norwegian`, `diffpen/gnhk`, `variability`, `k` (Table 5).
 
+## Revision (rebuttal) CA-DIFF IAM checkpoints
+`allData/diffPen/models/icdar2025/rebutal/IAM/models/{ckpt,ema_ckpt}_{OneDMGt,OneDMGtReal,diffPenGt,diffPenGtOnlyMidStyle}.pt`
+(used via `ca_diff/configDataGenerationIamStyDiffOneDmGt.py`)
+
+## Baselines trained by us
+| Baseline | Path |
+|---|---|
+| DiffusionPen CVL | `allData/diffPen/models/icdar2025/rebutal/CVL/diffusionpen_CVL_model_path/models/` + `style_models/*.pth` |
+| DiffusionPen GNHK | `allData/diffPen/diffusionpen_GNHK_model_path/models/` |
+| SSAD IAM / CVL / GNHK | `allData/diffPen/Ssad_IAM_model_path/models/`, `allData/diffPen/Ssad_CVL_model_path/Ssad_CVL_model_path/models/`, `allData/diffPen/SsadGNHK_GNHK_model_path/models/clean/models/` |
+| One-DM CVL (1000 ep, other project) | `cvl_training/onedm/runs/full/model/ep1000_final/latest-ckpt.pt`, code `cvl_training/onedm/` |
+| One-DM IAM (official release) | `newWordStylist/One-DM-official/One-DM-ckpt.pt` |
+| Norwegian DiffusionPen / SSAD | not found on the cluster |
+
+## Supporting
+| File | Use |
+|---|---|
+| `allData/supportingSoftwares/stableDiffusion/vae/` | SD-1.5 VAE (`--stable_dif_path`) |
+| `allData/syntheticData/train/icdar2025/{IAM,CVL,norwegian,GNHKPhase2,styCrossAttentionTrain10Head_k_4}` | generated training images (72 GB) |
+
 ## Pre-computed style vectors / VAE latents
 | File | Use |
 |---|---|

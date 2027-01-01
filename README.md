@@ -23,6 +23,8 @@ plus the HTR and writer-classification code used for evaluation.
 | `ca_diff/` | Diffusion model: training, inference/data generation, U-Net variants, configs, GT split files |
 | `writer_classifier/` | MobileNet-V2 writer-classifier training / feature-extraction code (style encoder backbone, Table 3/4/9/10 judges) |
 | `htr/` | HTR code (HTR-best-practices based) used for all CER/WER numbers (Tables 1, 2, 5, 7, 8) |
+| `baselines/diffusionpen_ssad/` | Our training / generation code for the DiffusionPen and SSAD baselines on CVL, GNHK (and IAM re-runs) |
+| `baselines/onedm_cvl/` | One-DM trained from scratch on CVL (same architecture as the official IAM release) |
 | `download_parallel.sh` | Parallel, resumable download of all checkpoints, writer classifiers, HTR models and style caches |
 | `CLUSTER_PATHS.md` | Where every model / data file lives on the training cluster (for the authors) |
 
@@ -71,21 +73,33 @@ classifiers are used as the writer-identification judges in Tables 3, 4, 9, 10.
 *Best practices for a handwritten text recognition system* (Retsinas et al.), trained on real + synthetic words.
 Split files in `htr/data/` (IAM Aachen, CVL, GNHK, Norwegian folds).
 
-## Pre-trained checkpoints and caches
+## Pre-trained checkpoints, baselines, caches and data
 
-Everything needed to reproduce the paper's numbers is in one bundle (16.4 GB, 100 files, md5-verified):
+**GitHub release [v1.0](https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0)** (Releases tab, "Assets") holds every checkpoint
+under 2 GB; asset name = bundle path with `/` replaced by `_`.
+Everything, including the data caches and the pre-processed word crops, is in one bundle on the authors' cluster
+(about 21 GB without synthetic images, md5-verified):
 
 ```
 diffusion/IAM_WordStylistSplit/{ckpt,ema_ckpt}.pt            Table 1/3/6 IAM row
 diffusion/IAM_DiffusionPenSplit/{ckpt_DiffPen,ema_ckpt_diffPenGt_1}.pt   Table 2/4/6 (DiffusionPen split)
 diffusion/IAM_OneDMSplit/{ckpt_oneDmGt,ema_ckpt_oneDmGt}.pt   Table 2/4/6 (One-DM split)
+diffusion/IAM_rebuttal/                                        revision re-trains on the DiffPen / One-DM splits (incl. mid-SE-only ablation)
 diffusion/CVL/, diffusion/CVL_rebuttal_phase2/                CVL
 diffusion/Norwegian/                                           NorHand
 diffusion/GNHK/                                                GNHK
-writer_classifier/{IAM,CVL,Norwegian,GNHK}/                    MobileNet-V2 style encoders / judges
-htr/icdar2025/                                                 all HTR checkpoints (real, +WordStylist, +DiffPen, +SSAD, +CA-DIFF, per dataset)
+writer_classifier/{IAM,CVL,Norwegian,GNHK}/                    MobileNet-V2 style encoders / judges (+ ImageNet init)
+htr/icdar2025/                                                 all HTR checkpoints (real, +WordStylist, +DiffPen, +SSAD, +CA-DIFF, per dataset, Table 5 k-ablation)
+baselines/{DiffusionPen_CVL,DiffusionPen_GNHK,SSAD_IAM,SSAD_CVL,SSAD_GNHK}/   baselines we trained (code: baselines/diffusionpen_ssad/)
+baselines/OneDM_CVL/OneDM_CVL_ep1000.pt                        One-DM trained from scratch on CVL (code: baselines/onedm_cvl/; not used in the paper)
+supporting/stableDiffusion_vae/                                SD-1.5 VAE used for the 4x8x32 latents
 style_cache/*.pkl                                              pre-computed MobileNet style vectors and VAE latents
+data/{IAM,CVL,Norwegian,GNHK}/                                 64x256 pre-processed word crops + GT lists used for training
+synthetic_outputs_72GB/                                        generated training images (only with INCLUDE_SYNTH=1)
 ```
+
+One-DM on IAM uses the authors' released `One-DM-ckpt.pt` (not re-trained); DiffusionPen IAM uses the authors' release.
+Norwegian DiffusionPen/SSAD baseline checkpoints were not retained.
 
 Download (resumable, parallel, one SSH password prompt; authors' cluster):
 
@@ -93,7 +107,8 @@ Download (resumable, parallel, one SSH password prompt; authors' cluster):
 scp aniketag@fulla-login.hiof.no:/cluster/datastore/aniketag/paper_backup_2026/ca_diff_models/download_parallel.sh . && bash download_parallel.sh ~/ca_diff_backup 6
 ```
 
-The checkpoints are also attached to the GitHub release of this repository.
+IAM, CVL, GNHK and NorHand are third-party datasets; the crops in the bundle are for the authors only and are
+not redistributed on GitHub. Obtain the datasets from their owners and pre-process them to 64 x 256 as in WordStylist.
 
 ## Citation
 

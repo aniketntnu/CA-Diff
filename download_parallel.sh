@@ -7,9 +7,11 @@
 #   - md5 of everything verified at the end
 #   - everything printed is also written with timestamps to DEST/download_log.txt (appended on every run)
 # usage:  bash download_parallel.sh [DEST] [PARALLEL]      e.g.  bash download_parallel.sh ~/ca_diff_backup 6
+#         INCLUDE_SYNTH=1 bash download_parallel.sh ~/ca_diff_backup 6   -> also fetches synthetic_outputs_72GB (generated training images)
 HOST=aniketag@fulla-login.hiof.no
 SRC=/cluster/datastore/aniketag/paper_backup_2026/ca_diff_models
 DEST=${1:-$HOME/ca_diff_backup}/ca_diff_models; PAR=${2:-6}
+[ -n "$INCLUDE_SYNTH" ] || SKIP="-not -path './synthetic_outputs_72GB/*'"   # INCLUDE_SYNTH=1 bash download_parallel.sh ...  also fetches the 72 GB synthetic training images
 mkdir -p "$DEST"; SOCK=/tmp/cadiff_ssh_$$
 LOG="$DEST/download_log.txt"; exec > >(while IFS= read -r l; do printf '%s %s\n' "$(date '+%F %T')" "$l"; done | tee -a "$LOG") 2>&1
 echo "===== download started: dest=$DEST parallel=$PAR host=$HOST  (log: $LOG) ====="
@@ -31,7 +33,7 @@ progress() {  # background monitor: prints one line every 10 s
 }
 for attempt in $(seq 1 50); do
   connect || { echo "ssh failed, retry in 30 s"; sleep 30; continue; }
-  [ -s "$DEST/.sizes" ] || $SSH $HOST "cd $SRC && find -L . -type f -printf '%s %p\n' | sort -rn" > "$DEST/.sizes"
+  [ -s "$DEST/.sizes" ] || $SSH $HOST "cd $SRC && find -L . -type f $SKIP -printf '%s %p\n' | sort -rn" > "$DEST/.sizes"
   awk '{print $2}' "$DEST/.sizes" > "$DEST/.filelist"
   echo "attempt $attempt: $(wc -l < "$DEST/.filelist") files, $(awk '{s+=$1} END{printf "%.2f", s/1e9}' "$DEST/.sizes") GB total, $PAR parallel streams -> $DEST"
   progress & PROG=$!
