@@ -1,6 +1,6 @@
 # Release assets (v1.0)
 
-154 files, 46.76 GB. Release page: https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0
+159 files, 53.54 GB. Release page: https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0
 
 Download any file with `wget <link>`; the asset name is the bundle path with `/` replaced by `_`.
 
@@ -220,6 +220,9 @@ Multi-part archives: download all parts of a set, then `cat NAME.tar.part* | tar
 | `style_cache_CVL_cropWriterStyleEmbMobilenetV2CVL_WriterTrain.pkl` | 1.78 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_CVL_cropWriterStyleEmbMobilenetV2CVL_WriterTrain.pkl) |
 | `style_cache_CVL_imageWordCVLVae.pkl` | 589 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_CVL_imageWordCVLVae.pkl) |
 | `style_cache_IAM_cropWriterStyleEmbMobilenetV2.pkl` | 923 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_cropWriterStyleEmbMobilenetV2.pkl) |
+| `style_cache_IAM_imageWordLineVae3.pkl.part00` | 1.99 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_imageWordLineVae3.pkl.part00) |
+| `style_cache_IAM_imageWordLineVae3.pkl.part01` | 1.99 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_imageWordLineVae3.pkl.part01) |
+| `style_cache_IAM_imageWordLineVae3.pkl.part02` | 822 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_imageWordLineVae3.pkl.part02) |
 | `style_cache_IAM_writerStyleEmb.pkl` | 191 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_writerStyleEmb.pkl) |
 | `style_cache_IAM_writerStyleImagesDiffPen_emb.pkl` | 230 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_IAM_writerStyleImagesDiffPen_emb.pkl) |
 | `style_cache_Norwegian_cropWrterClassStyEmbMobilenetV2Nor.pkl` | 147 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/style_cache_Norwegian_cropWrterClassStyEmbMobilenetV2Nor.pkl) |
@@ -258,6 +261,8 @@ Multi-part archives: download all parts of a set, then `cat NAME.tar.part* | tar
 | `synth_baseline_DiffusionPen_IAM_CVL_GNHK.tar.part02` | 364 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_DiffusionPen_IAM_CVL_GNHK.tar.part02) |
 | `synth_baseline_SSAD_IAM_CVL_GNHK.tar.part00` | 1.99 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_SSAD_IAM_CVL_GNHK.tar.part00) |
 | `synth_baseline_SSAD_IAM_CVL_GNHK.tar.part01` | 758 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_SSAD_IAM_CVL_GNHK.tar.part01) |
+| `synth_baseline_WordStylist_CVL.tar.part00` | 1.25 GB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_WordStylist_CVL.tar.part00) |
+| `synth_baseline_WordStylist_IAM_authorModel.tar.part00` | 734 MB | [download](https://github.com/aniketntnu/CA-Diff/releases/download/v1.0/synth_baseline_WordStylist_IAM_authorModel.tar.part00) |
 
 ## Other
 
