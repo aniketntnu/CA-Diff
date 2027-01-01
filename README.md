@@ -13,6 +13,9 @@ spatial-transformer block in the input, middle and output stages of the U-Net (F
 The writer-style vectors (320 x 16 feature maps) come from a frozen **MobileNet-V2 writer classifier**
 and are averaged over *k* = 5 random word crops of the writer (Eq. 5). No writer IDs are used at inference.
 
+> **Start here:** [WHERE_IS_EVERYTHING.pdf](WHERE_IS_EVERYTHING.pdf) — one document listing every file (code, checkpoints, data, generated images, caches), where it is, direct download links and how to run.
+> The complete build session of this repository is in [docs/chat/](docs/chat/) (secret-redacted Claude Code transcript, Markdown + raw jsonl); feeding it to Claude Code together with the PDF recovers the whole setup.
+
 ---
 
 ## Contents
