@@ -78,7 +78,7 @@ Split files in `htr/data/` (IAM Aachen, CVL, GNHK, Norwegian folds).
 **GitHub release [v1.0](https://github.com/aniketntnu/CA-Diff/releases/tag/v1.0)** (Releases tab, "Assets") holds every checkpoint
 under 2 GB; asset name = bundle path with `/` replaced by `_`.
 Everything, including the data caches and the pre-processed word crops, is in one bundle on the authors' cluster
-(about 21 GB without synthetic images, md5-verified):
+(31 GB without synthetic images, 253,784 files, md5-verified):
 
 ```
 diffusion/IAM_WordStylistSplit/{ckpt,ema_ckpt}.pt            Table 1/3/6 IAM row
