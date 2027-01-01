@@ -1,0 +1,8 @@
+
+1. trainDiffHtr.py: HTR training using diffusion.
+
+2. trainMoreHeadsMapsEmb.py: adding maps to text embedding
+
+3. trainDiffHtr.py: HTR training using diffusion using stablediffusion and clip emb
+
+

@@ -1,0 +1,484 @@
+"""
+    This code is for the following paper:
+    
+    Sheng He and Lambert Schomaker
+    GR-RNN: Global-Context Residual Recurrent Neural Networks for Writer Identification
+    Pattern Recognition
+    
+    @email: heshengxgd@gmail.com
+    @author: Sheng He
+    @Github: https://github.com/shengfly/writer-identification
+    
+"""
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import torch.optim as optim
+from torch.utils.data import DataLoader
+from torch.optim import lr_scheduler
+
+
+
+import dataloader as dset
+
+#import GRRNN as net
+import GRRNNModified as net 
+
+
+
+print("1.")
+
+
+import numpy as np
+import os
+
+import torch
+from PIL import Image
+
+
+from base import extract_features
+
+print("2.")
+
+class LabelSomCE(nn.Module):
+	def __init__(self):
+		super().__init__()
+
+	def forward(self,x,target,smoothing=0.1):
+		confidence = 1.0 - smoothing
+		logprobs = F.log_softmax(x,dim=-1)
+		nll_loss = - logprobs.gather(dim=-1,index=target.unsqueeze(1))
+		nll_loss = nll_loss.squeeze(1)
+		smooth_loss = -logprobs.mean(dim=-1)
+		loss = confidence * nll_loss + smoothing * smooth_loss
+
+		return loss.mean()
+
+def download(folder,thetarfile):
+    import urllib.request
+    import tarfile
+    ftpstream = urllib.request.urlopen(thetarfile)
+    thetarfile = tarfile.open(fileobj=ftpstream, mode="r|gz")
+    thetarfile.extractall(folder)
+    thetarfile.close()
+    
+def download_cerug(folder):
+    thetarfile = "https://www.ai.rug.nl/~sheng/writerset/CERUG-EN-train-images.tar.gz"
+    download(folder,thetarfile)
+    thetarfile = "https://www.ai.rug.nl/~sheng/writerset/CERUG-EN-test-images.tar.gz"
+    download(folder,thetarfile)
+
+def download_firemaker(folder):
+    thetarfile = "https://www.ai.rug.nl/~sheng/writerset/Firemaker-train-images.tar.gz"
+    download(folder,thetarfile)
+    thetarfile = "https://www.ai.rug.nl/~sheng/writerset/Firemaker-test-images.tar.gz"
+    download(folder,thetarfile)
+    
+class DeepWriter_Train:
+    def __init__(self,dataset='CERUG-EN',imgtype='png',mode='vertical'):
+    
+        self.dataset = dataset
+        self.folder = dataset
+        self.savePath = "/cluster/datastore/aniketag/writerClassification/writer-identification/trainData/"
+        #self.labelfolder = 'dataset/'
+        
+        if 0:#not os.path.exists(self.folder):
+            if dataset == 'CERUG-EN':
+                download_cerug(dataset)
+            elif dataset == 'Firemaker':
+                download_firemaker(dataset)
+            else:
+                print('****** Warning: the dataset %s does not existed!******'%dataset)
+                print('Please go to the following website to check how to download the dataset:')
+                print('https://www.ai.rug.nl/~sheng/writeridataset.html')
+                print('*'*20)
+                raise ValueError('Dataset: %s does not existed!'%dataset)
+        else:
+            print("\n\t downloading skipped!!")
+        
+        
+        self.labelfolder = self.folder
+        self.train_folder = self.folder+'/train/'
+        self.test_folder = self.folder+'/test/'
+        
+        self.imgtype=imgtype
+        self.mode = mode
+        self.device = 'cuda:1'
+        self.scale_size=(64,128)
+        
+        if self.device == 'cuda:1':
+            torch.backends.cudnn.benchmark = True
+        
+        if self.dataset == 'CVL':
+            self.imgtype = 'tif'
+        
+        self.model_dir = 'model'
+        if not os.path.exists(self.model_dir):
+            #raise ValueError('Model directory: %s does not existed'%self.model_dir)
+            os.mkdir(self.model_dir)#raise ValueError('Model directory: %s does not existed'%self.model_dir)
+        
+        basedir = 'GRRNN_WriterIdentification_dataset_'+self.dataset+'_model_'+self.mode+'_aug_16'
+        self.logfile= basedir + '.log'
+        self.modelfile = basedir
+        self.batch_size = 32
+        """
+        self.csv_path = "/cluster/datastore/aniketag/allData/IAM/output_split.csv",
+        """
+        """
+        self.labelfolder = "/cluster/datastore/aniketag/allData//IAM/allLinesCrop/" # "/cluster/datastore/aniketag/allData/wordStylist//allCrops_preprocess//"
+        self.csv_path = "/cluster/datastore/aniketag/writerClassification/writer-identification/lineWriter.csv"
+        """
+
+        self.labelfolderTrain = "/cluster/datastore/aniketag/allData//IAM/allLinesCrop/"
+        
+        self.labelfolderTest1 = "/cluster/datastore/aniketag/allData//syntheticData/train/IAMD/IamDAachen_2_len_50_head_10_res_7//" # "/cluster/datastore/aniketag/allData/wordStylist//allCrops_preprocess//"
+        #self.labelfolderTest2 = "/cluster/datastore/aniketag/allData//IAM/hiGanRegeneratedDataPreprocess/" # "/cluster/datastore/aniketag/allData/wordStylist//allCrops_preprocess//"
+        self.labelfolderTest2 = "/cluster/datastore/aniketag/allData/syntheticData/train/HwtProcessed/"
+
+        #self.labelfolder = "/cluster/datastore/aniketag/allData//syntheticData/train/IAMD/IamDAachen_2_len_50_head_10_res_7/" # "/cluster/datastore/aniketag/allData/wordStylist//allCrops_preprocess//"
+        #self.csv_path = "/cluster/datastore/aniketag/writerClassification/writer-identification/lineWriter.csv"
+
+        self.TrainFile = "./data/largeWriterOnlyTrainSplittedWriterClassification.csv" #"/cluster/datastore/aniketag/allData/IAM/output_split.csv" #"/cluster/datastore/aniketag/writerClassification/writer-identification/lineWriter.csv"
+        #"./data/diffusionHiGanCompareWriterClassification.csv"
+        self.testFile = "./data/HWtIamCommonSplitWriter.csv"
+        
+        #"./data/largeWriterOnlyTrainSplittedWriterClassification.csv" #"./data/diffusionHiGanCompareWriterClassification.csv"
+        
+        print("\n\t labelfolder:",self.labelfolder)
+        print("\n\t self.TrainFile =",self.TrainFile)
+        print("\n\t self.testFile =",self.testFile)
+        
+        
+        if 0:
+            train_set = dset.DatasetFromFolder2(dataset=self.dataset,
+                            labelfolder = self.labelfolder,
+                            foldername=self.train_folder,
+                            imgtype=self.imgtype,
+                            scale_size=self.scale_size,
+                            is_training = True)
+            
+        else:
+            train_set = dset.DatasetFromFolder2(self.TrainFile,self.labelfolderTrain)
+
+        
+        self.training_data_loader = DataLoader(dataset=train_set, num_workers=0,
+                                               batch_size=self.batch_size, shuffle=False)
+        
+        if 0:
+            test_set = dset.DatasetFromFolder2(dataset=self.dataset,
+                            labelfolder = self.labelfolder,
+                            foldername=self.test_folder,imgtype=self.imgtype,
+                            scale_size=self.scale_size,
+                            is_training = False)
+        else:
+            test_set1 = dset.DatasetFromFolder2(self.testFile,self.labelfolderTest1)
+            
+            test_set2 = dset.DatasetFromFolder2(self.testFile,self.labelfolderTest2)
+
+
+
+        self.testing_data_loader1 = DataLoader(dataset=test_set1, num_workers=0, 
+                           batch_size=self.batch_size, shuffle=False)
+
+        self.testing_data_loader2 = DataLoader(dataset=test_set2, num_workers=0, 
+                           batch_size=self.batch_size, shuffle=False)
+
+        print("\n\t test1:",len(self.testing_data_loader1)," test2:",len(self.testing_data_loader2))
+        
+        num_class = 672 #train_set.num_writer
+        #self.model = net.GrnnNet1(1,num_classes=num_class,mode=self.mode).to(self.device)
+        
+        #self.model = net.VGGnet1(1,num_classes=num_class,mode=self.mode).to(self.device)
+
+        self.model = net.VGGnet1(1,num_class+1).to(self.device)
+
+
+        
+        #VGGnet1
+        """
+        self.model1 =  nn.Sequential(nn.Linear(1024, 128),
+                              nn.ReLU(),
+                              nn.Dropout(p=0.1),
+                              nn.Linear(128, 64),
+                              nn.ReLU(),
+                              nn.Dropout(p=0.1),
+                              nn.Linear(64, num_class)).to(self.device)
+        """
+        
+        #     self.backbone = models.resnet18("/cluster/datastore/aniketag/writerClassification/writer-identification/resnet18-5c106cde.pth")#models.resnet18(pretrained=True)
+
+        #self.model = net.VGGnet().to(self.device)
+        
+        #self.criterion = nn.CrossEntropyLoss()
+        self.criterion = LabelSomCE()
+        self.optimizer = optim.Adam(self.model.parameters(),lr=0.0001,weight_decay=1e-4) 
+        self.scheduler = lr_scheduler.StepLR(self.optimizer,step_size=10,gamma=0.5)
+                
+    def save_tensor_as_images(self, tensor, folder_path):
+        for i in range(tensor.shape[0]):
+            img = tensor[i]
+            print("\nTensor shape at iteration", i, ":", img.shape)
+
+            # Assuming your tensor is named 'tensor'
+            min_value = torch.min(tensor)
+            max_value = torch.max(tensor)
+
+            print("Minimum value:", min_value.item())
+            print("Maximum value:", max_value.item())
+
+            img = img.permute(1, 2, 0)
+            print("After permutation, img shape:", img.shape)
+
+            img = img.cpu().detach().numpy()
+            print("After converting to NumPy array, img shape:", img.shape)
+            print("Data type of img:", img.dtype)
+
+            img = np.squeeze(img)
+
+
+            img = (img * 255).astype(np.uint8)
+            print("After scaling and converting data type, img shape:", img.shape)
+            print("Data type of img:", img.dtype)
+            #img = np.dstack((img,img,img)) 
+
+            img = Image.fromarray(img)
+            print("After creating PIL image, img mode:", img.mode)
+
+            img_name = f'image_{i}.png'
+            img.save(f'{folder_path}/{img_name}')                
+                
+    def train(self,epoch):
+        self.model.train()
+        losstotal = []
+        
+        for iteration,batch in enumerate(self.training_data_loader,1):
+            
+            inputs = batch[0].to(self.device).float()
+            target = batch[1].type(torch.long).to(self.device)
+            
+            #print("\n\t inputs.shape:",inputs.shape," target.shape:",target.shape)
+            #print("\n\t target.shape:",target)
+
+            #self.save_tensor_as_images(inputs, self.savePath)
+            
+            #inputs = inputs.squeeze()
+
+            #inputs, target = extract_features(inputs, target, "LINES_METHOD")
+
+            #print("\n\t 2.inputs.shape:",inputs[0].shape," target len:",len(target))
+
+            #continue
+                
+            self.optimizer.zero_grad()
+            
+            logits = self.model(inputs)
+
+            #print("\n\t logits.shape:",logits.shape," target.shape:",target.shape)
+            train_loss= self.criterion(logits,target)
+
+            losstotal.append(train_loss.item())
+            
+            #print("\n\t loss:",train_loss.item()," \t iteration:",iteration)
+            train_loss.backward()
+            self.optimizer.step()
+        
+        
+        with open(self.logfile,'a') as fp:
+            fp.write('Training epoch %d avg loss is: %.6f\n'%(epoch,np.mean(losstotal)))
+        print('Traing epoch:',epoch,'  avg loss is:',np.mean(losstotal))
+
+    """
+    def test(self,epoch,during_train=True):
+        self.model.eval()
+        
+        if not during_train:
+            self.load_model(epoch)
+
+        top1 = 0
+        top5 = 0
+        ntotal=0
+        
+        for iteration,batch in enumerate(self.testing_data_loader,1):
+            inputs = batch[0].to(self.device).float()
+            target = batch[1].to(self.device).long()
+            #print("\n\t inputs.shape:",inputs.shape)
+            logits = self.model(inputs)
+            
+            #print("\n\t 1.logits =",logits.shape,"\t target.shape:",target.shape)
+            logits = logits.argmax(dim=1)
+            #print("\n\t 2.logits =",logits.shape,"\t target.shape:",target.shape)
+
+            pred = logits.argmax()
+            accuracy = (pred == target).float().mean()
+            correct = (pred == target).sum().item()
+            print("\n\t accuracy =",accuracy.item()," \t correct:",correct," total:",pred.shape)
+            #res = self.accuracy(logits,target)
+            #top1 += res[0]
+            #top5 += res[1]
+            
+            ntotal += inputs.size(0)
+        
+
+        top1 /= float(ntotal)
+        #top5 /= float(ntotal)
+    
+        print('Testing on epoch: %d has accuracy: top1: %.2f '%(epoch,100*accuracy.item()))
+        with open(self.logfile,'a') as fp:
+            fp.write('Testing epoch %d accuracy is: top1: %.2f \n'%(epoch,100*accuracy))
+
+    """
+
+    def test(self,epoch,dataLoader,during_train=True):
+        self.model.eval()
+        
+        if not during_train:
+            self.load_model(epoch)
+
+        top1 = 0
+        top5 = 0
+        ntotal=0
+        
+        
+        
+        for iteration,batch in enumerate(dataLoader,1): # self.testing_data_loader
+            inputs = batch[0].to(self.device).float()
+            target = batch[1].to(self.device).long()
+           
+            logits = self.model(inputs)
+            
+            res = self.accuracy(logits,target,topk=(1))
+            top1 += res[0]
+            #top5 += res[1]
+            
+            ntotal += inputs.size(0)
+        
+
+        top1 /= float(ntotal)
+        top5 /= float(ntotal)
+    
+        print('Testing on epoch: %d has accuracy: top1: %.2f top5: %.2f'%(epoch,top1*100,top5*100))
+        """
+        with open(self.logfile,'a') as fp:
+            fp.write('Testing epoch %d accuracy is: top1: %.2f top5: %.2f\n'%(epoch,top1*100,top5*100))
+        """
+
+
+    def accuracy(self,output,target,topk=(1,)):
+        with torch.no_grad():
+            maxk = 1 #max(topk)
+            _,pred = output.topk(maxk,1,True,True)
+            pred = pred.t()
+            correct = pred.eq(target.view(1, -1).expand_as(pred))
+            #print("\n\t correct =",correct," pred.shape:",pred.shape)
+            
+            res = []
+            
+            """
+            for k in topk:
+                correct_k = correct[:k].view(-1).float().sum(0, keepdim=True)
+                res.append(correct_k.data.cpu().numpy())
+            """
+            k=1
+            correct_k = correct[:k].view(-1).float().sum(0, keepdim=True)
+            #print("\n\t correct_k =",correct_k," pred:",pred.shape)
+            
+            
+
+            res.append(correct_k.data.cpu().numpy())
+
+            
+            
+        return res
+
+
+    def check_exists(self,epoch):
+        model_out_path = self.model_dir + '/' + self.modelfile + '-model_epoch_{}.pth'.format(epoch)
+        return os.path.exists(model_out_path)
+    
+    def checkpoint(self,epoch):
+        #model_out_path = self.model_dir + '/' + self.modelfile + '-model_epoch_{}.pth'.format(epoch)
+
+        #model_out_path = self.model_dir + '/' + self.modelfile + '-model_epoch.pth'.format(epoch)
+        #model_out_path = self.model_dir + '/' +"largeWriterWriterClassificationTrainHiGanPlus_282.pt"
+        #model_out_path = self.model_dir + '/' +"largeWriterWriterClassificationTrainDiffusion_282.pt"
+
+        #model_out_path = self.model_dir + '/' +"largeWriterWriterClassificationTrainOriginalData_pretrainedResnet.pt"
+        model_out_path = self.model_dir + '/' +"HWtIamCommonSplitWriter.pt"
+
+        torch.save(self.model.state_dict(),model_out_path)
+    
+    
+    def load_model(self,epoch):
+        model_out_path = self.model_dir + '/' + self.modelfile + '-model_epoch_{}.pth'.format(epoch)
+        self.model.load_state_dict(torch.load(model_out_path,map_location=self.device))
+        print('Load model successful')
+                
+    def train_loops(self,start_epoch,num_epoch):
+        #if self.check_exists(num_epoch): return
+        if start_epoch > 0:
+            self.load_model(start_epoch-1)
+            print("loaded")
+            
+            input("model loaded!!!")
+            
+            
+        
+        for epoch in range(start_epoch,num_epoch):
+
+             
+            self.train(epoch)
+            self.checkpoint(epoch)
+            print("\n\t diffusion test Accuracy")
+            self.test(epoch,self.testing_data_loader1)
+            
+            
+            print("\n\t HWT test accuracy")
+
+            #print("\n\t HiGan test accuracy")
+            self.test(epoch,self.testing_data_loader2)
+
+            
+            #input("check!!!")
+
+            self.scheduler.step()
+    """
+    def accuracy(self,output,target,topk=(1,)):
+        with torch.no_grad():
+            maxk = max(topk)
+            #_,pred = output.topk(maxk,1,True,True)
+            #_,pred = output.topk(1,1,True,True)
+            
+            #print("\n\t output.shape:",output.shape)
+            pred = output.argmax()
+            pred = pred.t()
+            print("\n\t pred:",pred," target:",target)
+            
+            correct = pred.eq(target.view(1, -1).expand_as(pred))
+            
+            res = []
+            for k in topk:
+                correct_k = correct[:k].view(-1).float().sum(0, keepdim=True)
+                res.append(correct_k.data.cpu().numpy())
+        
+        return res
+    """                  
+                        
+                
+                
+if __name__ == '__main__':
+	
+    modelist = ['vertical','horzontal']
+    mode = modelist[1]
+    print("1.")
+    mod = DeepWriter_Train(dataset='CERUG-EN',mode=mode)
+    mod.train_loops(0,2000)
+
+
+
+
+					
+
+
+
+
